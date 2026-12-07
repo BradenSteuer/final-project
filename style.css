@@ -54,6 +54,11 @@ a:hover { color: var(--accent-dark); }
 .btn-ghost { border: 2px solid #fff; color: #fff; }
 .btn-ghost:hover { background: #fff; color: var(--navy); }
 
+.feature-list { margin: 10px 0 0; padding-left: 18px; color: var(--muted); }
+.feature-list li { margin-bottom: 4px; }
+.entry-head h3 span { font-weight: 400; font-style: italic; color: var(--muted); font-size: .95rem; }
+.entry-head .role { margin: 0; }
+
 /* Sections */
 section { padding: 70px 6vw; }
 .wrap { max-width: 1000px; margin: 0 auto; }
