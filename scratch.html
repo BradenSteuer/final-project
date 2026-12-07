@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Road to an Ironman</title>
+  <link rel="stylesheet" href="scratch.css">
+</head>
+<body>
+
+  <div id="topbar">
+    <a href="index.html">Home</a>
+    <a href="resume.html">Résumé</a>
+    <a href="app.html">Race Planner App</a>
+    <a href="#video">Video</a>
+    <a href="#tableau">Tableau</a>
+    <a href="#plan">Training Plan</a>
+  </div>
+
+  <div id="banner">
+    <h1 id="top">My Road to an Ironman</h1>
+  </div>
+
+  <div id="container">
+
+    <div id="content">
+
+      <div class="box">
+        <h2>What is an Ironman?</h2>
+        <p>An Ironman is the longest standard triathlon: a 2.4-mile swim, then a 112-mile bike ride, then a full 26.2-mile marathon, all back to back on the same day. That's 140.6 miles, and every athlete has 17 hours to finish.</p>
+        <p>I picked up triathlon because I wanted a goal that would be hard every single week, not just on race day. Training for one teaches you to plan, recover, and keep going when it would be easier to quit, which turns out to be useful for running a business too.</p>
+        <div class="legs">
+          <figure>
+            <img src="images/swim.svg" alt="Illustration of a swimmer">
+            <figcaption>Swim: 2.4 miles</figcaption>
+          </figure>
+          <figure>
+            <img src="images/bike.svg" alt="Illustration of a road bike">
+            <figcaption>Bike: 112 miles</figcaption>
+          </figure>
+          <figure>
+            <img src="images/run.svg" alt="Illustration of a runner">
+            <figcaption>Run: 26.2 miles</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="box" id="video">
+        <h2>Watch: the IRONMAN World Championship</h2>
+        <p>This is the race every triathlete dreams about. These highlights show what the best in the world look like after 8 hours of racing.</p>
+        <div class="video-frame">
+          <iframe src="https://www.youtube.com/embed/rb-L2i_A91E" title="IRONMAN World Championship highlights" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        </div>
+      </div>
+
+      <div class="box" id="plan">
+        <h2>My weekly training plan</h2>
+        <p>Each week builds on the last. Here's how a typical build week is laid out:</p>
+        <ol>
+          <li>Monday: recovery
+            <ul>
+              <li>Easy 2,000-yard swim</li>
+              <li>Stretching and mobility</li>
+            </ul>
+          </li>
+          <li>Tuesday: bike intervals
+            <ul>
+              <li>60-minute trainer ride</li>
+              <li>4 × 8 minutes at threshold power</li>
+            </ul>
+          </li>
+          <li>Wednesday: run
+            <ul>
+              <li>45-minute easy run</li>
+              <li>6 strides at the end</li>
+            </ul>
+          </li>
+          <li>Thursday: swim technique
+            <ul>
+              <li>Drills for catch and body position</li>
+              <li>10 × 100 yards on a steady interval</li>
+            </ul>
+          </li>
+          <li>Saturday: long brick
+            <ul>
+              <li>3 to 5 hour ride</li>
+              <li>Run 30 minutes straight off the bike</li>
+              <li>Practice race-day fueling</li>
+            </ul>
+          </li>
+          <li>Sunday: long run and rest
+            <ul>
+              <li>Long, slow run</li>
+              <li>Plan next week</li>
+            </ul>
+          </li>
+        </ol>
+        <p class="callout">Rule I follow: never try anything new on race day. Every gel, shoe and bottle gets tested in training first.</p>
+      </div>
+
+      <div class="box" id="tableau">
+        <h2>Interactive data: the Tour de France</h2>
+        <p>The bike is the longest leg of an Ironman, so I'm fascinated by the biggest bike race in the world. This interactive Tableau visualization shows how the Tour de France's total distance and winning speeds have changed since 1903. Hover over the chart to explore it.</p>
+        <iframe class="tableau-frame" src="https://public.tableau.com/views/LeTourdeFrance/LeTourDeFrance?:showVizHome=no&amp;:embed=true&amp;:display_count=n&amp;:toolbar=bottom" title="Tour de France Tableau visualization" allowfullscreen></iframe>
+      </div>
+
+      <div class="box">
+        <h2>Try my race planner</h2>
+        <p>I built a web app that turns your swim, bike and run paces into a predicted finish time, checks you against the official cutoffs, and plans your race-day nutrition.</p>
+        <p><a href="app.html">Open the Ironman Race Day Planner →</a></p>
+        <p><a href="#top">↑ Back to top</a></p>
+      </div>
+
+    </div>
+
+    <div id="sidebar">
+      <h3>On this page</h3>
+      <p><a href="#video">Race video</a></p>
+      <p><a href="#plan">Training plan</a></p>
+      <p><a href="#tableau">Tableau chart</a></p>
+      <h3>Race-day numbers</h3>
+      <p>Swim cutoff: 2h 20m</p>
+      <p>Bike cutoff: 10h 30m</p>
+      <p>Finish cutoff: 17h</p>
+      <h3>More from me</h3>
+      <p><a href="index.html">Professional site</a></p>
+      <p><a href="resume.html">My résumé</a></p>
+      <p><a href="app.html">Race Planner App</a></p>
+    </div>
+
+  </div>
+
+  <div id="footer">
+    <p>Hand-coded by Braden Steuer · <a href="index.html">Back to my professional site</a> · <a href="#top">Top of page</a></p>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ironman Race Day Planner</title>
+<style>
+  :root { --bg:#0f172a; --panel:#111c33; --line:#22304d; --text:#e5e7eb; --muted:#94a3b8;
+          --swim:#38bdf8; --t:#a78bfa; --bike:#fbbf24; --run:#4ade80; --bad:#f87171; --accent:#fb923c; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif; line-height:1.5; }
+  a { color:var(--accent); }
+  header { padding:18px 5vw; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-bottom:1px solid var(--line); }
+  header h1 { margin:0; font-size:1.4rem; }
+  header h1 span { color:var(--accent); }
+  header nav a { margin-left:16px; text-decoration:none; font-weight:600; }
+  main { max-width:1150px; margin:0 auto; padding:24px 5vw 60px; display:grid; grid-template-columns:360px 1fr; gap:24px; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:20px; }
+  h2 { font-size:1.05rem; margin:0 0 14px; letter-spacing:.02em; }
+  .presets { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+  .presets button, .btn { background:#1e2a47; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:7px 12px; cursor:pointer; font-weight:600; font-size:.85rem; }
+  .presets button:hover, .btn:hover { border-color:var(--accent); }
+  .btn.primary { background:var(--accent); color:#1b1006; border-color:var(--accent); }
+  .field { margin-bottom:16px; }
+  .field label { display:flex; justify-content:space-between; font-size:.9rem; color:var(--muted); }
+  .field label b { color:var(--text); font-variant-numeric:tabular-nums; }
+  input[type=range] { width:100%; accent-color:var(--accent); }
+  .leg-swim b { color:var(--swim); } .leg-bike b { color:var(--bike); } .leg-run b { color:var(--run); } .leg-t b { color:var(--t); }
+  select { width:100%; background:#1e2a47; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:7px; }
+  .finish { text-align:center; padding:10px 0 4px; }
+  .finish .time { font-size:3.2rem; font-weight:800; font-variant-numeric:tabular-nums; letter-spacing:.02em; }
+  .finish .sub { color:var(--muted); }
+  .bar { display:flex; height:30px; border-radius:8px; overflow:hidden; margin:18px 0 6px; position:relative; background:#0b1222; }
+  .bar div { height:100%; }
+  .cut { position:absolute; top:-4px; bottom:-4px; width:2px; background:var(--bad); }
+  .cut span { position:absolute; top:-18px; left:-20px; font-size:.7rem; color:var(--bad); white-space:nowrap; }
+  #runner { position:absolute; top:3px; width:24px; height:24px; border-radius:50%; background:#fff; box-shadow:0 0 0 3px var(--accent); display:none; transform:translateX(-12px); font-size:14px; text-align:center; line-height:24px; }
+  table { width:100%; border-collapse:collapse; font-size:.92rem; font-variant-numeric:tabular-nums; }
+  th, td { padding:8px 6px; border-bottom:1px solid var(--line); text-align:left; }
+  th { color:var(--muted); font-weight:600; }
+  .ok { color:var(--run); font-weight:700; } .no { color:var(--bad); font-weight:700; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-top:24px; }
+  .chip { display:inline-block; padding:2px 8px; border-radius:6px; font-size:.75rem; font-weight:700; }
+  #simStatus { margin-top:8px; color:var(--muted); min-height:1.5em; }
+  .note { color:var(--muted); font-size:.82rem; margin-top:10px; }
+  #compare td:last-child { text-align:right; }
+  @media (max-width:860px){ main { grid-template-columns:1fr; } .grid2 { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>🏁 Ironman <span>Race Day Planner</span></h1>
+  <nav><a href="scratch.html">← Ironman Page</a><a href="index.html">Home</a></nav>
+</header>
+
+<main>
+  <section class="panel">
+    <h2>1. Pick a starting point</h2>
+    <div class="presets">
+      <button data-p="first">First-timer</button>
+      <button data-p="mid">Mid-pack</button>
+      <button data-p="fast">Kona qualifier</button>
+    </div>
+
+    <h2>2. Dial in your paces</h2>
+    <div class="field leg-swim"><label>Swim pace per 100 yd <b id="swimV"></b></label><input type="range" id="swim" min="75" max="210" step="1"></div>
+    <div class="field leg-t"><label>T1 (swim → bike) <b id="t1V"></b></label><input type="range" id="t1" min="2" max="20" step="1"></div>
+    <div class="field leg-bike"><label>Bike speed <b id="bikeV"></b></label><input type="range" id="bike" min="12" max="26" step="0.1"></div>
+    <div class="field leg-t"><label>T2 (bike → run) <b id="t2V"></b></label><input type="range" id="t2" min="1" max="15" step="1"></div>
+    <div class="field leg-run"><label>Run pace per mile <b id="runV"></b></label><input type="range" id="run" min="390" max="900" step="5"></div>
+
+    <h2>3. Race conditions</h2>
+    <div class="field"><label>Start time</label>
+      <select id="start"><option value="390">6:30 AM</option><option value="420" selected>7:00 AM</option><option value="450">7:30 AM</option></select></div>
+    <div class="field"><label>Air temperature <b id="tempV"></b></label><input type="range" id="temp" min="50" max="100" step="1" value="78"></div>
+    <div class="field"><label>Body weight <b id="wtV"></b></label><input type="range" id="wt" min="110" max="250" step="1" value="170"></div>
+  </section>
+
+  <section>
+    <div class="panel">
+      <div class="finish">
+        <div class="sub">Predicted finish time</div>
+        <div class="time" id="total">--:--:--</div>
+        <div class="sub" id="clock"></div>
+      </div>
+      <div class="bar" id="bar">
+        <div id="bSwim" style="background:var(--swim)"></div>
+        <div id="bT1" style="background:var(--t)"></div>
+        <div id="bBike" style="background:var(--bike)"></div>
+        <div id="bT2" style="background:var(--t)"></div>
+        <div id="bRun" style="background:var(--run)"></div>
+        <div id="runner">🏃</div>
+      </div>
+      <p class="note">Bar is scaled to the 17-hour limit. Red lines mark the swim and bike cutoffs.</p>
+      <button class="btn primary" id="simBtn">▶ Simulate race day</button>
+      <button class="btn" id="saveBtn">＋ Save scenario</button>
+      <div id="simStatus"></div>
+    </div>
+
+    <div class="grid2">
+      <div class="panel">
+        <h2>Splits &amp; cutoffs</h2>
+        <table>
+          <thead><tr><th>Leg</th><th>Split</th><th>Clock</th><th>Status</th></tr></thead>
+          <tbody id="splits"></tbody>
+        </table>
+      </div>
+      <div class="panel">
+        <h2>Fueling plan</h2>
+        <table>
+          <tbody id="fuel"></tbody>
+        </table>
+        <p class="note">General endurance guidelines, not medical advice. Test your plan in training first.</p>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:24px">
+      <h2>Saved scenarios</h2>
+      <table id="compare"><tbody><tr><td class="note">Save a scenario to compare different race strategies side by side.</td></tr></tbody></table>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const SWIM_YD = 4224, BIKE_MI = 112, RUN_MI = 26.2, LIMIT = 17*60;
+const CUT_SWIM = 140, CUT_BIKE = 630;
+const presets = {
+  first: { swim:165, t1:12, bike:15.5, t2:8, run:720 },
+  mid:   { swim:130, t1:7,  bike:18.5, t2:4, run:570 },
+  fast:  { swim:88,  t1:3,  bike:22.5, t2:2, run:440 }
+};
+const fmtHMS = m => { const s=Math.round(m*60); return `${Math.floor(s/3600)}:${String(Math.floor(s%3600/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; };
+const fmtMS = s => `${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,'0')}`;
+const fmtClock = m => { let h=Math.floor(m/60)%24, mm=Math.floor(m%60); const ap=h>=12?'PM':'AM'; h=h%12||12; return `${h}:${String(mm).padStart(2,'0')} ${ap}`; };
+
+function compute(){
+  const v = k => parseFloat($(k).value);
+  const swim = SWIM_YD/100 * v('swim') / 60;
+  const t1 = v('t1'), t2 = v('t2');
+  const bike = BIKE_MI / v('bike') * 60;
+  const run = RUN_MI * v('run') / 60;
+  const legs = [
+    {name:'Swim', t:swim, color:'var(--swim)'},
+    {name:'T1', t:t1, color:'var(--t)'},
+    {name:'Bike', t:bike, color:'var(--bike)'},
+    {name:'T2', t:t2, color:'var(--t)'},
+    {name:'Run', t:run, color:'var(--run)'}
+  ];
+  const total = legs.reduce((a,l)=>a+l.t,0);
+  return { legs, total, start:v('start'), temp:v('temp'), wt:v('wt'), cumSwim:swim, cumBike:swim+t1+bike };
+}
+
+function render(){
+  $('swimV').textContent = fmtMS(+$('swim').value);
+  $('t1V').textContent = $('t1').value + ' min';
+  $('bikeV').textContent = (+$('bike').value).toFixed(1) + ' mph';
+  $('t2V').textContent = $('t2').value + ' min';
+  $('runV').textContent = fmtMS(+$('run').value);
+  $('tempV').textContent = $('temp').value + '°F';
+  $('wtV').textContent = $('wt').value + ' lb';
+
+  const r = compute();
+  $('total').textContent = fmtHMS(r.total);
+  $('total').style.color = r.total > LIMIT ? 'var(--bad)' : 'var(--text)';
+  $('clock').textContent = `Start ${fmtClock(r.start)} → finish around ${fmtClock(r.start + r.total)}` + (r.total > LIMIT ? ' · over the 17-hour limit' : '');
+
+  ['bSwim','bT1','bBike','bT2','bRun'].forEach((id,i)=>{ $(id).style.width = Math.min(100, r.legs[i].t/LIMIT*100) + '%'; });
+  document.querySelectorAll('.cut').forEach(e=>e.remove());
+  [[CUT_SWIM,'swim cutoff'],[CUT_BIKE,'bike cutoff']].forEach(([m,label])=>{
+    const c=document.createElement('div'); c.className='cut'; c.style.left=(m/LIMIT*100)+'%';
+    c.innerHTML=`<span>${label}</span>`; $('bar').appendChild(c);
+  });
+
+  let cum = 0; const rows = [];
+  r.legs.forEach(l => {
+    cum += l.t;
+    let status = '<span class="ok">✓</span>';
+    if (l.name==='Swim') status = cum<=CUT_SWIM ? `<span class="ok">✓ ${fmtHMS(CUT_SWIM-cum)} spare</span>` : '<span class="no">✗ misses 2:20</span>';
+    if (l.name==='Bike') status = cum<=CUT_BIKE ? `<span class="ok">✓ ${fmtHMS(CUT_BIKE-cum)} spare</span>` : '<span class="no">✗ misses 10:30</span>';
+    if (l.name==='Run') status = cum<=LIMIT ? '<span class="ok">✓ Ironman!</span>' : '<span class="no">✗ misses 17:00</span>';
+    rows.push(`<tr><td><span class="chip" style="background:${l.color};color:#0b1222">${l.name}</span></td><td>${fmtHMS(l.t)}</td><td>${fmtClock(r.start+cum)}</td><td>${status}</td></tr>`);
+  });
+  $('splits').innerHTML = rows.join('');
+
+  const bikeH = r.legs[2].t/60, runH = r.legs[4].t/60;
+  const heat = Math.max(0, (r.temp-70)/10);
+  const fluidPerHr = Math.round(Math.min(34, (20 + heat*4) * (r.wt/170)));
+  const sodium = Math.round(400 + heat*150);
+  const carbsBike = r.total < 660 ? 90 : 75, carbsRun = 60;
+  const gels = Math.ceil(carbsBike*bikeH/25), bottles = Math.ceil(fluidPerHr*(bikeH+runH)/24);
+  $('fuel').innerHTML = `
+    <tr><th>Carbs on bike</th><td>${carbsBike} g/hr · ~${Math.round(carbsBike*bikeH)} g total</td></tr>
+    <tr><th>Carbs on run</th><td>${carbsRun} g/hr · ~${Math.round(carbsRun*runH)} g total</td></tr>
+    <tr><th>Fluid</th><td>~${fluidPerHr} oz/hr in ${r.temp}°F heat</td></tr>
+    <tr><th>Sodium</th><td>~${sodium} mg/hr</td></tr>
+    <tr><th>Pack list</th><td>${gels} gels (25 g) for the bike · ~${bottles} bottles' worth of fluid all day</td></tr>`;
+}
+
+document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => {
+  const p = presets[b.dataset.p]; Object.keys(p).forEach(k => $(k).value = p[k]); render();
+});
+document.querySelectorAll('input,select').forEach(e => e.addEventListener('input', render));
+
+let simTimer = null;
+$('simBtn').onclick = () => {
+  const r = compute(); const runner = $('runner');
+  if (simTimer) { clearInterval(simTimer); simTimer=null; runner.style.display='none'; $('simBtn').textContent='▶ Simulate race day'; $('simStatus').textContent=''; return; }
+  $('simBtn').textContent = '■ Stop simulation'; runner.style.display='block';
+  let t = 0; const step = Math.max(r.total, 1)/160;
+  simTimer = setInterval(() => {
+    t = Math.min(r.total, t+step);
+    runner.style.left = (Math.min(t,LIMIT)/LIMIT*100) + '%';
+    let acc=0, leg=r.legs[0];
+    for (const l of r.legs){ if (t <= acc + l.t){ leg=l; break; } acc += l.t; }
+    const icon = {Swim:'🏊',T1:'🔁',Bike:'🚴',T2:'🔁',Run:'🏃'}[leg.name];
+    runner.textContent = icon;
+    $('simStatus').textContent = `${fmtClock(r.start+t)} · race clock ${fmtHMS(t)} · ${leg.name}`;
+    if (t >= r.total){ clearInterval(simTimer); simTimer=null; $('simBtn').textContent='▶ Simulate race day';
+      $('simStatus').textContent = r.total<=LIMIT ? `🎉 ${fmtClock(r.start+r.total)}: "You are an IRONMAN!"` : '⏱ Over 17 hours. Try faster paces.'; }
+  }, 30);
+};
+
+const saved = [];
+$('saveBtn').onclick = () => {
+  const r = compute();
+  saved.push({ n:saved.length+1, swim:fmtHMS(r.legs[0].t), bike:fmtHMS(r.legs[2].t), run:fmtHMS(r.legs[4].t), total:r.total });
+  const best = Math.min(...saved.map(s=>s.total));
+  $('compare').innerHTML = '<thead><tr><th>#</th><th>Swim</th><th>Bike</th><th>Run</th><th style="text-align:right">Finish</th></tr></thead><tbody>' +
+    saved.map(s=>`<tr><td>${s.n}</td><td>${s.swim}</td><td>${s.bike}</td><td>${s.run}</td><td class="${s.total===best?'ok':''}">${fmtHMS(s.total)}${s.total===best?' ★':''}</td></tr>`).join('') + '</tbody>';
+};
+
+presets.mid && Object.keys(presets.mid).forEach(k => $(k).value = presets.mid[k]);
+render();
+</script>
+</body>
+</html>
